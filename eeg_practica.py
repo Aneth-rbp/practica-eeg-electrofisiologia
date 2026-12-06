@@ -61,47 +61,45 @@ def figura(datos, fs, clave, ev, montaje, numero, salida):
     sep = cfg.SEPARACION_UV
     pos = [-k * sep for k in range(len(derivs))]
 
-    ancho_col = 6.3 / len(paneles)
-    fig, axs = plt.subplots(1, len(paneles), figsize=(6.3, 0.45 + 0.42 * len(derivs)),
+    fig, axs = plt.subplots(1, len(paneles), figsize=(6.3, 1.0 + 0.42 * len(derivs)),
                             sharey=True, squeeze=False)
     axs = axs[0]
     for j, (ax, panel) in enumerate(zip(axs, paneles)):
         t0 = panel["inicio"]
         t1 = t0 + ev["ventana"]
         i0, i1 = int(t0 * fs), int(t1 * fs)
-        t = np.arange(i0, i1) / fs - t0
+        t = np.arange(i0, i1) / fs
         for k, d in enumerate(derivs):
             ax.plot(t, derivacion(datos, d)[i0:i1] + pos[k], color="black", lw=0.45)
 
         for m in ev["marcas"]:
             if m["t"] is not None and t0 <= m["t"] <= t1:
-                ax.axvline(m["t"] - t0, color=ROJO, lw=0.7, ls="--")
-                ax.text(m["t"] - t0, pos[0] + sep * 0.95, m["texto"], color=ROJO,
+                ax.axvline(m["t"], color=ROJO, lw=0.7, ls="--")
+                ax.text(m["t"], pos[0] + sep * 0.95, m["texto"], color=ROJO,
                         ha="center", va="bottom", fontsize=7,
                         bbox=dict(facecolor="white", edgecolor="none", pad=1))
 
-        ax.set_xlim(0, ev["ventana"])
+        ax.set_xlim(t0, t1)
         ax.set_ylim(pos[-1] - sep * 0.9, pos[0] + sep * 1.35)
-        ax.axis("off")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.xaxis.set_major_locator(plt.MultipleLocator(1 if ev["ventana"] <= 5 else 2))
+        ax.set_xlabel("Tiempo (s)")
+        ax.set_yticks(pos, [d.replace("-", "–") for d in derivs])
+        if j == 0:
+            ax.set_ylabel("Derivación")
         if len(paneles) > 1:
-            ax.text(0, pos[0] + sep * 1.3, chr(ord("A") + j), fontweight="bold", fontsize=10,
-                    ha="left", va="bottom")
-            ax.text(0.09 * ev["ventana"] * (3 / len(paneles)) + 0.25, pos[0] + sep * 1.3,
-                    panel["etiqueta"], ha="left", va="bottom")
+            ax.set_title(f"$\\bf{{{chr(ord('A') + j)}}}$  {panel['etiqueta']}", loc="left", fontsize=8)
 
-        # Barra de escala en el último panel: 1 s y la separación en µV
+        # Barra de amplitud en el último panel: la separación entre trazos en µV
         if j == len(axs) - 1:
-            xb = ev["ventana"] - 0.05
-            yb = pos[-1] - sep * 0.75
-            ax.plot([xb - 1, xb], [yb, yb], color="black", lw=1.2, clip_on=False)
+            xb = t1 + 0.02 * ev["ventana"]
+            yb = pos[-1] - sep * 0.5
             ax.plot([xb, xb], [yb, yb + sep], color="black", lw=1.2, clip_on=False)
-            ax.text(xb - 0.5, yb - sep * 0.06, "1 s", ha="center", va="top", fontsize=7)
-            ax.text(xb + 0.08, yb + sep / 2, f"{sep:g} µV", ha="left", va="center", fontsize=7)
+            ax.text(xb + 0.01 * ev["ventana"], yb + sep / 2, f"{sep:g} µV", ha="left", va="center", fontsize=7)
 
-    for k, d in enumerate(derivs):
-        axs[0].text(-0.02 * ev["ventana"], pos[k], d.replace("-", "–"), ha="right", va="center")
-
-    fig.subplots_adjust(left=0.1, right=0.93, top=0.9, bottom=0.06, wspace=0.08)
+    fig.suptitle(f"{ev['titulo']}: montaje bipolar {montaje}", fontweight="bold", fontsize=9)
+    fig.subplots_adjust(left=0.1, right=0.9, top=0.82 if len(paneles) > 1 else 0.88,
+                        bottom=0.16, wspace=0.22)
     nombre = f"figura{numero}_{clave}_{montaje}"
     for ext in ("png", "pdf"):
         fig.savefig(salida / f"{nombre}.{ext}", bbox_inches="tight")
