@@ -80,7 +80,7 @@ def figura(datos, fs, clave, ev, montaje, numero, salida):
                         bbox=dict(facecolor="white", edgecolor="none", pad=1))
 
         ax.set_xlim(t0, t1)
-        ax.set_ylim(pos[-1] - sep * 0.9, pos[0] + sep * 1.35)
+        ax.set_ylim(pos[-1] - sep * 0.9, pos[0] + sep * (1.35 if ev["marcas"] else 0.9))
         ax.spines[["top", "right"]].set_visible(False)
         ax.xaxis.set_major_locator(plt.MultipleLocator(1 if ev["ventana"] <= 5 else 2))
         ax.set_xlabel("Tiempo (s)")

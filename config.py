@@ -35,7 +35,7 @@ EVENTOS = {
         "titulo": "Bruxismo",
         "ventana": 10.0,
         "paneles": [{"etiqueta": "", "inicio": 219.0}],
-        "marcas": [{"t": 223.37, "texto": "Inicio"},
+        "marcas": [{"t": 223.37, "texto": "Inicio del bruxismo"},
                    {"t": 225.4, "texto": "Fin"}],
         "medir": [("Reposo", 213.37, 223.37),
                   ("Bruxismo", 223.37, 225.4),
