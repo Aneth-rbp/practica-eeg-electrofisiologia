@@ -3,6 +3,7 @@
 Uso:
     .venv/Scripts/python eeg_practica.py          # con los tiempos de config.EVENTOS
     .venv/Scripts/python eeg_practica.py --demo   # con config.DEMO, solo para revisar el formato
+    .venv/Scripts/python eeg_practica.py --pasa-bajas 95   # otro corte; sale en figuras_95/
 """
 import argparse
 import copy
@@ -200,10 +201,16 @@ def eventos_demo():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true", help="usar los tiempos inventados de config.DEMO")
+    ap.add_argument("--pasa-bajas", type=float, default=cfg.PASA_BAJAS,
+                    help="corte del pasa-bajas en Hz; la banda EMG llega hasta este valor")
     args = ap.parse_args()
 
     eventos = eventos_demo() if args.demo else cfg.EVENTOS
     salida = RAIZ / ("figuras_demo" if args.demo else "figuras")
+    if args.pasa_bajas != cfg.PASA_BAJAS:
+        salida = salida.with_name(f"{salida.name}_{args.pasa_bajas:g}")
+        cfg.PASA_BAJAS = args.pasa_bajas
+    BANDAS["emg"] = (30, cfg.PASA_BAJAS)
     salida.mkdir(exist_ok=True)
 
     crudos, fs = cargar()
